@@ -6,7 +6,7 @@ Autopy is a library that simplifies the integration of Python libraries in JavaS
 
 Autopy is designed for scenarios where you need to depend on Python tools and libraries that are not available or easy to use in JavaScript. With autopy, you can leverage the power of Python without leaving your JavaScript ecosystem.
 
-Autopy works on Windows (32-bit and 64-bit), Linux (x86_64, i686, and aarch64), and macOS (x86_64 and arm64). It uses [python-build-standalone](https://github.com/astral-sh/python-build-standalone) to download pre-built Python distributions for these platforms and architectures. For that, it calls the GitHub API. Be aware of the privacy implications.
+Autopy works on Windows (32-bit and 64-bit), Linux (x86_64, i686, and aarch64), and macOS (x86_64 and arm64). It uses [python-build-standalone](https://github.com/astral-sh/python-build-standalone) to download pre-built Python distributions for these platforms and architectures. For that, it calls the GitHub API. Be aware of the privacy implications. You can set the `GITHUB_TOKEN` environment variable to make authenticated requests to GitHub, which come with higher rate limits.
 
 ## Installation
 
