@@ -29,7 +29,7 @@ used.
 
 #### Defined in
 
-[index.ts:23](https://github.com/SimonFischer04/autopy/blob/main/src/index.ts#L23)
+[index.ts:23](https://github.com/tweaselORG/autopy/blob/main/src/index.ts#L23)
 
 ___
 
@@ -51,7 +51,7 @@ Options for creating or getting a virtual environment with specific requirements
 
 #### Defined in
 
-[index.ts:157](https://github.com/SimonFischer04/autopy/blob/main/src/index.ts#L157)
+[index.ts:183](https://github.com/tweaselORG/autopy/blob/main/src/index.ts#L183)
 
 ## Functions
 
@@ -77,7 +77,7 @@ The path to the Python installation directory.
 
 #### Defined in
 
-[index.ts:99](https://github.com/SimonFischer04/autopy/blob/main/src/index.ts#L99)
+[index.ts:123](https://github.com/tweaselORG/autopy/blob/main/src/index.ts#L123)
 
 ___
 
@@ -107,7 +107,7 @@ A function that can be used to execute Python commands in the virtual environmen
 
 #### Defined in
 
-[index.ts:199](https://github.com/SimonFischer04/autopy/blob/main/src/index.ts#L199)
+[index.ts:225](https://github.com/tweaselORG/autopy/blob/main/src/index.ts#L225)
 
 ___
 
@@ -129,4 +129,4 @@ Removes the virtual environment with the specified name.
 
 #### Defined in
 
-[index.ts:286](https://github.com/SimonFischer04/autopy/blob/main/src/index.ts#L286)
+[index.ts:312](https://github.com/tweaselORG/autopy/blob/main/src/index.ts#L312)

@@ -73,18 +73,42 @@ const getPythonDownloadLink = async (versionRange: SemverVersionSpecifier) => {
                 })
                 .find((a) => a.version && semverSatifies(a.version, version));
             if (asset) {
-                const checksumAsset = release.assets.find((a) => a.name === `${asset.name}.sha256`);
+                // python-build-standalone switched from per-release checksum files named `${asset.name}.sha256` to a
+                // single `SHA256SUMS` file for all assets at some point (#18).
+                const checksumAsset =
+                    release.assets.find((a) => a.name === 'SHA256SUMS') ??
+                    release.assets.find((a) => a.name === `${asset.name}.sha256`);
+                if (!checksumAsset) throw new Error(`No checksum URL for Python ${version} found.`);
+
+                const checksumSource = checksumAsset.name === 'SHA256SUMS' ? 'sums' : 'single';
+
                 return {
                     // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
                     version: asset.version!,
                     pythonUrl: asset.browser_download_url,
+                    pythonAssetName: asset.name,
                     checksumUrl: checksumAsset?.browser_download_url,
-                };
+                    checksumSource,
+                } as const;
             }
         }
     }
 
     throw new Error(`No release for Python ${version} found.`);
+};
+
+const getChecksumForAsset = (params: {
+    checksumSource: 'single' | 'sums';
+    checksumFileContents: string;
+    pythonAssetName: string;
+}) => {
+    if (params.checksumSource === 'single') return params.checksumFileContents.trim();
+
+    return params.checksumFileContents
+        .split('\n')
+        .map((l) => l.trim())
+        .map((l) => l.split(/\s+/, 2))
+        .find((parts) => parts[1] === params.pythonAssetName)?.[0];
 };
 
 /**
@@ -124,13 +148,15 @@ export const downloadPython = async (versionRange: SemverVersionSpecifier) => {
     }
 
     // Otherwise, download this Python version.
-    const { version, pythonUrl, checksumUrl } = await getPythonDownloadLink(versionRange);
-    if (!checksumUrl) throw new Error(`No checksum URL for Python ${version} found.`);
+    const { version, pythonUrl, pythonAssetName, checksumUrl, checksumSource } = await getPythonDownloadLink(
+        versionRange
+    );
 
     const pythonArchive = await fetch(pythonUrl).then((res) => res.arrayBuffer());
     const expectedHash = await fetch(checksumUrl)
         .then((res) => res.text())
-        .then((t) => t.trim());
+        .then((checksumFileContents) => getChecksumForAsset({ checksumSource, checksumFileContents, pythonAssetName }));
+    if (!expectedHash) throw new Error(`No checksum found for Python asset "${pythonAssetName}".`);
 
     const hash = createHash('sha256').update(Buffer.from(pythonArchive)).digest('hex');
     if (hash !== expectedHash) throw new Error(`Checksum mismatch: Expected "${expectedHash}", got "${hash}".`);
