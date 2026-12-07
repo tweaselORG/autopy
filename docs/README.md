@@ -23,9 +23,9 @@ autopy
 
 A semver version or range that specifies the desired Python version to download or use for a virtual environment. The
 version or range should follow the format defined by [semver](https://www.npmjs.com/package/semver). As
-[python-build-standalone](https://github.com/indygreg/python-build-standalone) doesn't offer all Python versions, one
-should typically specify a range (usually a tilde or caret range). If not specified, the latest available version is
-used.
+[python-build-standalone](https://github.com/astral-sh/python-build-standalone) doesn't offer all Python versions,
+one should typically specify a range (usually a tilde or caret range). If not specified, the latest available version
+is used.
 
 #### Defined in
 
@@ -60,7 +60,7 @@ Options for creating or getting a virtual environment with specific requirements
 ▸ **downloadPython**(`versionRange`): `Promise`<`string`\>
 
 Downloads and extracts a Python installation that satisfies the given version range from
-[python-build-standalone](https://github.com/indygreg/python-build-standalone) releases. The installation is cached
+[python-build-standalone](https://github.com/astral-sh/python-build-standalone) releases. The installation is cached
 in a global directory and reused if possible.
 
 #### Parameters
