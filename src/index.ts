@@ -60,7 +60,7 @@ const getPythonDownloadLink = async (versionRange: SemverVersionSpecifier) => {
             // "Casual users will likely want to use the `install_only` archive, as most users do not need the build
             // artifacts present in the `full` archive."
             const assetRegex = new RegExp(
-                `^cpython-(?<version>\\d+\\.\\d+\\.\\d+)\\+\\d+-${target}-install_only\\.tar\\.(?<ext>gz|zst)$`
+                `^cpython-(?<version>\\d+\\.\\d+\\.\\d+)\\+\\d+-${target}-install_only\\.tar\\.(?<ext>gz|zst)$`,
             );
 
             const asset = release.assets
@@ -118,6 +118,7 @@ const getChecksumForAsset = (params: {
  *
  * @param versionRange A semver version or range that specifies the desired Python version. If not specified, the latest
  *   available version is used.
+ *
  * @returns The path to the Python installation directory.
  */
 export const downloadPython = async (versionRange: SemverVersionSpecifier) => {
@@ -137,7 +138,7 @@ export const downloadPython = async (versionRange: SemverVersionSpecifier) => {
             await fse.pathExists(
                 process.platform === 'win32'
                     ? join(existingPythonDir, 'python.exe')
-                    : join(existingPythonDir, 'bin', 'python3')
+                    : join(existingPythonDir, 'bin', 'python3'),
             )
         ) {
             await releaseLock();
@@ -148,9 +149,8 @@ export const downloadPython = async (versionRange: SemverVersionSpecifier) => {
     }
 
     // Otherwise, download this Python version.
-    const { version, pythonUrl, pythonAssetName, checksumUrl, checksumSource } = await getPythonDownloadLink(
-        versionRange
-    );
+    const { version, pythonUrl, pythonAssetName, checksumUrl, checksumSource } =
+        await getPythonDownloadLink(versionRange);
 
     const pythonArchive = await fetch(pythonUrl).then((res) => res.arrayBuffer());
     const expectedHash = await fetch(checksumUrl)
@@ -158,7 +158,7 @@ export const downloadPython = async (versionRange: SemverVersionSpecifier) => {
         .then((checksumFileContents) => getChecksumForAsset({ checksumSource, checksumFileContents, pythonAssetName }));
     if (!expectedHash) throw new Error(`No checksum found for Python asset "${pythonAssetName}".`);
 
-    const hash = createHash('sha256').update(Buffer.from(pythonArchive)).digest('hex');
+    const hash = createHash('sha256').update(new DataView(pythonArchive)).digest('hex');
     if (hash !== expectedHash) throw new Error(`Checksum mismatch: Expected "${expectedHash}", got "${hash}".`);
 
     const pythonDir = join(cacheDir, 'python', version);
@@ -176,7 +176,7 @@ export const downloadPython = async (versionRange: SemverVersionSpecifier) => {
 const isVenv = async (dir: string) =>
     (await fse.pathExists(join(dir, 'pyvenv.cfg'))) &&
     (await fse.pathExists(
-        process.platform === 'win32' ? join(dir, 'Scripts', 'python.exe') : join(dir, 'bin', 'python3')
+        process.platform === 'win32' ? join(dir, 'Scripts', 'python.exe') : join(dir, 'bin', 'python3'),
     ));
 
 /** Options for creating or getting a virtual environment with specific requirements. */
@@ -242,7 +242,7 @@ export const getVenv = async (options: VenvOptions) => {
             if (options.allowPythonUpgrade !== false) await fse.remove(venvDir);
             else
                 throw new Error(
-                    `The virtual environment "${options.name}" already exists, but has a different Python version (${venvPythonVersion}) than requested (${options.pythonVersion}) and upgrading is not allowed.`
+                    `The virtual environment "${options.name}" already exists, but has a different Python version (${venvPythonVersion}) than requested (${options.pythonVersion}) and upgrading is not allowed.`,
                 );
         }
     }
@@ -277,7 +277,7 @@ export const getVenv = async (options: VenvOptions) => {
         const missingPackages = options.requirements.filter(
             (r) =>
                 r.name !== 'pip' &&
-                !installedPackages.some((p) => p.name === r.name && pep440Satisfies(p.version, r.version))
+                !installedPackages.some((p) => p.name === r.name && pep440Satisfies(p.version, r.version)),
         );
 
         if (missingPackages.length > 0)

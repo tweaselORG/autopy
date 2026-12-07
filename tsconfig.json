@@ -2,6 +2,7 @@
     "extends": "@baltpeter/tsconfig",
     "include": ["src/**/*"],
     "compilerOptions": {
+        "moduleResolution": "bundler",
         "resolveJsonModule": true
     },
     "typedocOptions": {

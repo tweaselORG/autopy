@@ -2,6 +2,7 @@
     "root": true,
     "extends": ["@baltpeter/eslint-config"],
     "rules": {
-        "no-console": "error"
+        "no-console": "error",
+        "import/no-unresolved": "off"
     }
 }
